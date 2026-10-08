@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sales CRM">
-    <title>Sales CRM Pro v10.5 - VCF Log Fix</title>
+    <title>Sales CRM Pro v12 - Urgent Priority</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -17,7 +17,7 @@
         .header h1 { font-size: 28px; margin-bottom: 8px; color: #1a1a1a; }
         .header p { font-size: 14px; color: #666; font-weight: 500; }
         
-        .notification { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; font-weight: 500; animation: slideDown 0.3s ease; display: none; }
+        .notification { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; font-weight: 500; animation: slideDown 0.3s ease; display: none; z-index: 1000; position: relative;}
         .notification.show { display: block; }
         .notification.success { background: #dcfce7; color: #166534; border-left: 4px solid #10b981; }
         .notification.error { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
@@ -29,17 +29,15 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         
-        /* Dashboard */
+        /* Dashboard & Stat Cards */
         .dashboard { background: white; padding: 16px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .stat-card { background: #f9fafb; padding: 12px 8px; border-radius: 8px; text-align: center; border: 1px solid #e5e7eb; position: relative;}
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat-card { background: #f9fafb; padding: 16px 8px; border-radius: 10px; text-align: center; border: 1px solid #e5e7eb; position: relative;}
         .stat-card.clickable { cursor: pointer; transition: all 0.2s ease; }
         .stat-card.clickable:active { transform: scale(0.95); }
-        .stat-card.clickable::after { content: '👆 Chạm để lọc'; position: absolute; bottom: -18px; left: 0; width: 100%; font-size: 9px; color: #9ca3af; opacity: 0; transition: opacity 0.2s; }
-        .stat-card.clickable:hover::after { opacity: 1; }
         
-        .stat-number { font-size: 20px; font-weight: 700; color: #3b82f6; margin-bottom: 4px;}
-        .stat-label { font-size: 11px; color: #4b5563; font-weight: 600; text-transform: uppercase;}
+        .stat-number { font-size: 22px; font-weight: 800; color: #3b82f6; margin-bottom: 4px;}
+        .stat-label { font-size: 12px; color: #4b5563; font-weight: 700; text-transform: uppercase;}
         
         /* Actions */
         .action-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
@@ -73,6 +71,12 @@
         .smart-paste-box input:focus { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
         .smart-paste-note { font-size: 11px; color: #0284c7; margin-top: 6px; font-style: italic; }
 
+        /* Khẩn Cấp Checkbox */
+        .urgent-toggle-box { background: #fef2f2; padding: 12px; border-radius: 8px; border: 1px dashed #f87171; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.2s;}
+        .urgent-toggle-box:hover { background: #fee2e2; }
+        .urgent-toggle-box input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #dc2626;}
+        .urgent-toggle-box span { color: #b91c1c; font-weight: 700; font-size: 14px; }
+
         /* Search & Filter */
         .search-container { background: white; padding: 12px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 16px; }
         .search-input { width: 100%; padding: 12px 14px; font-size: 15px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; margin-bottom: 12px; background: #f9fafb;}
@@ -84,7 +88,7 @@
         .list-container { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
         .customer-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); border: 1px solid #f3f4f6; border-left: 4px solid #3b82f6; position: relative; overflow: hidden;}
         .customer-card.overdue { border-left-color: #ef4444; }
-        .overdue-badge { background: #fee2e2; color: #b91c1c; font-size: 11px; font-weight: bold; padding: 4px 12px; display: inline-block; width: 100%; text-align: center; border-bottom: 1px solid #fecaca; }
+        .overdue-badge { font-size: 11px; font-weight: bold; padding: 6px 12px; display: inline-block; width: 100%; text-align: center; border-bottom: 1px solid #fecaca; }
         
         .card-body { padding: 16px; }
         .card-header { margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;}
@@ -129,7 +133,6 @@
         /* GLOBAL TIMELINE */
         .global-timeline-group { margin-bottom: 24px; }
         .global-timeline-header { font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 12px; padding: 6px 12px; background: #e5e7eb; display: inline-block; border-radius: 6px;}
-        
         .global-log-card { background: white; padding: 16px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); border-left: 4px solid #3b82f6; display: flex; flex-direction: column; gap: 8px;}
         .global-log-header { display: flex; justify-content: space-between; align-items: center; }
         .global-log-time { font-weight: 700; color: #1f2937; font-size: 15px;}
@@ -165,6 +168,7 @@
 
         <!-- TAB 1: DANH THIẾP -->
         <div id="list-tab" class="tab-content active">
+            <!-- DASHBOARD 4 Ô -->
             <div class="dashboard">
                 <div class="stats-grid">
                     <div class="stat-card clickable" onclick="quickFilter('all')">
@@ -175,15 +179,19 @@
                         <div class="stat-number" id="newCustomers">0</div>
                         <div class="stat-label">Khách mới</div>
                     </div>
-                    <div class="stat-card clickable" style="background: #fef2f2; border-color: #fecaca;" onclick="quickFilter('overdue_only')">
-                        <div class="stat-number" id="overdueCustomers" style="color: #ef4444;">0</div>
-                        <div class="stat-label">Bị quên (>7đ)</div>
+                    <div class="stat-card clickable" style="border-color:#fca5a5; background:#fef2f2;" onclick="quickFilter('urgent')">
+                        <div class="stat-number" id="urgentCustomers" style="color:#dc2626;">0</div>
+                        <div class="stat-label">Khẩn Cấp 🚨</div>
+                    </div>
+                    <div class="stat-card clickable" style="border-color:#e5e7eb; background:#fff1f2;" onclick="quickFilter('overdue_only')">
+                        <div class="stat-number" id="overdueCustomers" style="color:#e11d48;">0</div>
+                        <div class="stat-label">Trễ hẹn ⚠️</div>
                     </div>
                 </div>
             </div>
 
             <div class="action-bar">
-                <button id="btnToggleForm" class="btn btn-primary"><span>➕</span> Thêm khách hàng mới</button>
+                <button id="btnToggleForm" class="btn btn-primary" style="display: none;"><span>➕</span> Thêm khách hàng mới</button>
                 <div class="action-row">
                     <button id="btnExport" class="btn btn-secondary">📥 Backup</button>
                     <button id="btnImport" class="btn btn-secondary">📤 Phục hồi</button>
@@ -203,17 +211,23 @@
 
                 <form id="customerForm" class="form">
                     <div class="form-group"><label>Tên khách hàng *</label><input type="text" id="name" required placeholder="VD: Anh Hoàng Cầu Giấy"></div>
-                    <!-- ĐÃ SỬA: type="text" thay vì "tel" để hiển thị Quick Paste trên bàn phím -->
                     <div class="form-group"><label>Số điện thoại *</label><input type="text" id="phone" required placeholder="VD: 0912345678"></div>
                     <div class="form-group"><label>Địa chỉ / Tỉnh thành</label><input type="text" id="address" placeholder="VD: Hà Nội"></div>
                     <div class="form-group"><label>📝 Nhu cầu / Ghi chú ban đầu</label><textarea id="notes" placeholder="VD: Đang phân vân giữa xe A và xe B..."></textarea></div>
+                    
+                    <!-- NÚT ĐÁNH DẤU KHẨN CẤP NHANH -->
+                    <label class="urgent-toggle-box">
+                        <input type="checkbox" id="urgentToggle" onchange="syncUrgentToggle()">
+                        <span>🚨 Đánh dấu ca KHẨN CẤP (Ưu tiên)</span>
+                    </label>
+
                     <div class="form-group">
                         <label>Tình trạng hiện tại</label>
-                        <select id="status">
-                            <option value="new">🔵 Khách mới tiếp nhận</option>
-                            <option value="contacted">🟠 Đã liên hệ / Tư vấn</option>
-                            <option value="interested">🟣 Đang quan tâm sâu</option>
+                        <select id="status" onchange="syncStatusSelect()">
+                            <option value="urgent">🚨 KHẨN CẤP (Ưu tiên xử lý)</option>
+                            <option value="new" selected>🔵 Khách mới tiếp nhận</option>
                             <option value="negotiating">🔴 Đang thương lượng giá</option>
+                            <option value="selling">🟡 Khách bán xe</option>
                             <option value="completed">🟢 Đã chốt (Hoàn thành)</option>
                             <option value="lost">⚫ Bỏ qua (Mất khách)</option>
                         </select>
@@ -230,7 +244,7 @@
                     </select>
                     <select id="sortBy">
                         <option value="recent">🕐 Mới tương tác (lên đầu)</option>
-                        <option value="overdue">⚠️ Cũ nhất (lên đầu)</option>
+                        <option value="overdue">⚠️ Trễ hẹn (lên đầu)</option>
                         <option value="name">↑ Xếp theo Tên (A-Z)</option>
                     </select>
                 </div>
@@ -264,11 +278,12 @@
         let editingId = null;
         let monthlyChartInstance = null;
 
+        // BỘ TAG MỚI
         const statusConfig = {
+            urgent: { label: '🚨 Khẩn cấp', color: '#dc2626', bgColor: '#fef2f2' },
             new: { label: '🔵 Khách mới', color: '#3b82f6', bgColor: '#eff6ff' },
-            contacted: { label: '🟠 Đã liên hệ', color: '#f59e0b', bgColor: '#fffbf0' },
-            interested: { label: '🟣 Quan tâm sâu', color: '#8b5cf6', bgColor: '#faf5ff' },
-            negotiating: { label: '🔴 Thương lượng', color: '#ec4899', bgColor: '#fdf2f8' },
+            negotiating: { label: '🔴 Đang thương lượng', color: '#ec4899', bgColor: '#fdf2f8' },
+            selling: { label: '🟡 Khách bán xe', color: '#d97706', bgColor: '#fffbeb' },
             completed: { label: '🟢 Hoàn thành', color: '#10b981', bgColor: '#f0fdf4' },
             lost: { label: '⚫ Mất khách', color: '#4b5563', bgColor: '#f3f4f6' }
         };
@@ -283,6 +298,10 @@
                 try { 
                     customers = JSON.parse(saved); 
                     customers.forEach(c => {
+                        // Migration logic cho các thẻ cũ
+                        if (c.status === 'contacted') c.status = 'new';
+                        if (c.status === 'interested') c.status = 'negotiating';
+
                         if (!c.logs) c.logs = [];
                         if (c.notes && c.logs.length === 0) { c.logs.push({ time: c.createdAt, content: c.notes }); }
                         if (!c.lastContactedAt) c.lastContactedAt = c.createdAt;
@@ -326,7 +345,18 @@
             if (tabName === 'timeline') renderGlobalTimeline();
         }
 
-        // ============ TÍNH NĂNG DÁN NHANH (SMART PASTE) ============
+        // Đồng bộ 2 nút Khẩn cấp trong Form
+        function syncUrgentToggle() {
+            const isUrgent = document.getElementById('urgentToggle').checked;
+            document.getElementById('status').value = isUrgent ? 'urgent' : 'new';
+        }
+
+        function syncStatusSelect() {
+            const status = document.getElementById('status').value;
+            document.getElementById('urgentToggle').checked = (status === 'urgent');
+        }
+
+        // ============ TÍNH NĂNG DÁN NHANH ============
         function handleSmartPaste(e) {
             setTimeout(() => {
                 let text = e.target.value.trim();
@@ -350,7 +380,7 @@
             }, 10);
         }
 
-        // ============ BỘ LỌC NHANH TRÊN DASHBOARD ============
+        // ============ BỘ LỌC NHANH ============
         function quickFilter(filterType) {
             document.getElementById('searchInput').value = '';
             const filterEl = document.getElementById('filterStatus');
@@ -359,12 +389,12 @@
             if (filterType === 'overdue_only') {
                 const overdueCount = customers.filter(c => isCustomerOverdue(c)).length;
                 if (overdueCount === 0) {
-                    showNotification('🎉 Tuyệt vời! Bạn không có khách hàng nào bị bỏ quên.');
+                    showNotification('🎉 Tuyệt vời! Bạn không có khách hàng nào bị trễ hẹn.');
                     filterEl.value = 'all';
                 } else {
                     filterEl.value = 'overdue_only';
                     sortEl.value = 'overdue'; 
-                    showNotification('⚠️ Đang lọc các khách hàng cần gọi hâm nóng lại!');
+                    showNotification('⚠️ Đang lọc các khách hàng trễ hẹn!');
                 }
             } else {
                 filterEl.value = filterType;
@@ -380,7 +410,7 @@
             }, 100);
         }
 
-        // ============ TÍNH NĂNG COPY SỐ (ĐỒNG BỘ) ============
+        // ============ TÍNH NĂNG COPY SỐ ============
         function copyPhoneNumber(phone) {
             var textArea = document.createElement("textarea");
             textArea.value = phone;
@@ -510,22 +540,20 @@
         function exportSingleVCF(id) {
             const c = customers.find(x => x.id === id); if (!c) return;
             downloadVCF(buildVCFString(c), `DanhBa_${c.name.replace(/\s+/g, '_')}.vcf`);
-            
-            // GHI LOG KHI XUẤT LƯU VCF ĐƠN LẺ
             c.logs.unshift({ time: new Date().toISOString(), content: "📥 Đã lưu số vào danh bạ (VCF)" }); 
             c.lastContactedAt = new Date().toISOString();
-            if(c.status === 'new') c.status = 'contacted'; 
-            saveData(); 
-            renderList();
-            
+            if(c.status === 'new') c.status = 'negotiating'; 
+            saveData(); renderList();
             showNotification(`📥 Đã lưu số: ${c.name}`);
         }
 
-        // ============ LIST, TIMELINE LOGS & OVERDUE ============
+        // ============ LIST & LOGIC OVERDUE ============
         function isCustomerOverdue(c) {
             if (['completed', 'lost'].includes(c.status)) return false;
             const days = (new Date() - new Date(c.lastContactedAt)) / (1000*60*60*24);
-            return days > 7;
+            // 🚨 Khẩn cấp: Chỉ cần 1 ngày là báo đỏ. Bình thường: 7 ngày.
+            if (c.status === 'urgent') return days >= 1;
+            return days >= 7;
         }
 
         function renderList() {
@@ -565,7 +593,7 @@
             
             const overdueCount = customers.filter(c => isCustomerOverdue(c)).length;
             if (overdueCount > 0 || currentVal === 'overdue_only') {
-                select.innerHTML += `<option value="overdue_only">⚠️ Bị bỏ quên (${overdueCount})</option>`;
+                select.innerHTML += `<option value="overdue_only">⚠️ Bị bỏ quên/Trễ (${overdueCount})</option>`;
             }
             
             Object.keys(statusConfig).forEach(k => {
@@ -578,6 +606,8 @@
         function updateDashboard() {
             document.getElementById('totalCustomers').textContent = customers.length; 
             document.getElementById('newCustomers').textContent = customers.filter(c => c.status === 'new').length;
+            document.getElementById('urgentCustomers').textContent = customers.filter(c => c.status === 'urgent').length;
+            
             const overdueCount = customers.filter(c => isCustomerOverdue(c)).length;
             document.getElementById('overdueCustomers').textContent = overdueCount;
         }
@@ -587,7 +617,7 @@
             const c = customers.find(x => x.id === id);
             c.logs.unshift({ time: new Date().toISOString(), content: content }); 
             c.lastContactedAt = new Date().toISOString();
-            if(c.status === 'new') c.status = 'contacted';
+            if(c.status === 'new') c.status = 'negotiating';
             saveData(); renderList(); showNotification('✅ Đã ghi nhận lịch sử!');
             input.value = '';
         }
@@ -619,7 +649,15 @@
 
                 const overdue = isCustomerOverdue(c); 
                 const cardClass = overdue ? 'customer-card overdue' : 'customer-card';
-                const overdueHtml = overdue ? `<div class="overdue-badge">⚠️ QUÁ 7 NGÀY CHƯA CẬP NHẬT TÌNH HÌNH!</div>` : '';
+                
+                let overdueHtml = '';
+                if (overdue) {
+                    if (c.status === 'urgent') {
+                        overdueHtml = `<div class="overdue-badge" style="background:#dc2626; color:white; border-bottom:none;">🚨 QUÁ 24H CHƯA XỬ LÝ CA KHẨN CẤP!</div>`;
+                    } else {
+                        overdueHtml = `<div class="overdue-badge">⚠️ QUÁ 7 NGÀY CHƯA CẬP NHẬT TÌNH HÌNH!</div>`;
+                    }
+                }
 
                 let logsHtml = '';
                 if (c.logs && c.logs.length > 0) {
@@ -637,7 +675,7 @@
                 const statusOptions = Object.keys(statusConfig).map(k => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${statusConfig[k].label}</option>`).join('');
 
                 return `
-                <div class="${cardClass}" style="border-left-color: ${overdue ? '#ef4444' : statusConfig[c.status].color}">
+                <div class="${cardClass}" style="border-left-color: ${statusConfig[c.status].color}">
                     ${overdueHtml}
                     <div class="card-body">
                         <div class="card-header">
@@ -686,7 +724,7 @@
             const c = customers.find(x => x.id === id);
             c.logs.unshift({ time: new Date().toISOString(), content: "📞 Thực hiện cuộc gọi" }); 
             c.lastContactedAt = new Date().toISOString();
-            if(c.status === 'new') c.status = 'contacted'; 
+            if(c.status === 'new') c.status = 'negotiating'; 
             saveData(); renderList();
             window.location.href = `tel:${phone}`;
         }
@@ -695,6 +733,7 @@
             const c = customers.find(x => x.id === id); editingId = id;
             document.getElementById('name').value = c.name; document.getElementById('phone').value = c.phone;
             document.getElementById('address').value = c.address; document.getElementById('status').value = c.status;
+            document.getElementById('urgentToggle').checked = (c.status === 'urgent');
             
             document.getElementById('smartPasteContainer').style.display = 'none';
             document.getElementById('notes').parentElement.style.display = 'none';
@@ -711,7 +750,7 @@
             
             submitBtn.replaceWith(actionDiv);
             document.getElementById('formContainer').classList.add('show'); 
-            document.getElementById('btnToggleForm').innerHTML = '<span>✕</span> Hủy cập nhật'; window.scrollTo(0,0);
+            window.scrollTo(0,0);
         }
 
         function deleteCustomer(id) {
@@ -727,10 +766,10 @@
                 }
                 
                 document.getElementById('customerForm').reset();
+                document.getElementById('urgentToggle').checked = false;
                 document.getElementById('smartPasteContainer').style.display = 'block';
                 document.getElementById('notes').parentElement.style.display = 'block'; 
                 document.getElementById('formContainer').classList.remove('show');
-                document.getElementById('btnToggleForm').innerHTML = '<span>➕</span> Thêm khách hàng mới';
                 editingId = null; renderList(); 
             }
         }
@@ -754,11 +793,11 @@
                 if (initNote) newC.logs.push({ time: newC.createdAt, content: `Nhu cầu ban đầu: ${initNote}` }); 
                 customers.push(newC); showNotification('✅ Thêm thẻ khách hàng thành công!');
             }
-            saveData(); document.getElementById('customerForm').reset(); 
+            saveData(); document.getElementById('customerForm').reset(); document.getElementById('urgentToggle').checked = false;
             document.getElementById('smartPasteContainer').style.display = 'block';
             document.getElementById('notes').parentElement.style.display = 'block'; 
             document.getElementById('formContainer').classList.remove('show');
-            document.getElementById('btnToggleForm').innerHTML = '<span>➕</span> Thêm khách hàng mới'; renderList(); updateDashboard();
+            renderList(); updateDashboard();
         }
 
         function exportData() { const blob = new Blob([JSON.stringify(customers, null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `CCRM_Data_${new Date().toISOString().split('T')[0]}.json`; link.click(); }
@@ -794,16 +833,16 @@
                 switchTab(null, 'list');
                 const f = document.getElementById('formContainer'); 
                 if(!f.classList.contains('show')) { 
-                    document.getElementById('btnToggleForm').click();
+                    f.classList.add('show');
                 }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
 
             document.getElementById('btnToggleForm').addEventListener('click', () => {
                 const f = document.getElementById('formContainer'); f.classList.toggle('show'); 
-                document.getElementById('btnToggleForm').innerHTML = f.classList.contains('show') ? '<span>✕</span> Đóng Form' : '<span>➕</span> Thêm khách hàng mới';
                 if(!f.classList.contains('show')) { 
                     document.getElementById('customerForm').reset(); 
+                    document.getElementById('urgentToggle').checked = false;
                     document.getElementById('smartPasteContainer').style.display = 'block';
                     document.getElementById('notes').parentElement.style.display = 'block'; 
                     const editDiv = document.getElementById('editActionBtns');
