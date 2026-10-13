@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sales CRM">
-    <title>Sales CRM Pro v12 - Urgent Priority</title>
+    <title>Sales CRM Pro v12.1 - Auto Scroll Fix</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -84,9 +84,16 @@
         .filter-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .filter-controls select { padding: 10px 12px; font-size: 13px; border: 1px solid #e5e7eb; border-radius: 6px; background: white; font-family: inherit; font-weight: 500; color: #4b5563;}
         
-        /* Customer List */
+        /* Customer List & Highlight Effect */
         .list-container { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
-        .customer-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); border: 1px solid #f3f4f6; border-left: 4px solid #3b82f6; position: relative; overflow: hidden;}
+        .customer-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); border: 1px solid #f3f4f6; border-left: 4px solid #3b82f6; position: relative; overflow: hidden; transition: all 0.3s ease;}
+        .customer-card.highlight { animation: flashCard 1.5s ease; border: 2px solid #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+        @keyframes flashCard { 
+            0% { background-color: #eff6ff; transform: scale(1.02); } 
+            50% { background-color: #dbeafe; transform: scale(1.02); } 
+            100% { background-color: white; transform: scale(1); } 
+        }
+
         .customer-card.overdue { border-left-color: #ef4444; }
         .overdue-badge { font-size: 11px; font-weight: bold; padding: 6px 12px; display: inline-block; width: 100%; text-align: center; border-bottom: 1px solid #fecaca; }
         
@@ -98,7 +105,7 @@
         .info-row { font-size: 14px; color: #4b5563; display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; font-weight: 500;}
         .info-icon { font-size: 16px; }
         
-        /* TIMELINE LOGS (Thẻ Khách hàng) */
+        /* TIMELINE LOGS */
         .logs-container { background: #f8fafc; border-top: 1px solid #e5e7eb; padding: 16px; }
         .logs-title { font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center;}
         
@@ -126,7 +133,6 @@
         .btn-vcf { background: #dcfce7; color: #166534; }
         .btn-edit { background: #f3f4f6; color: #4b5563; }
         
-        /* Search Badges */
         .match-badge-container { padding: 0 16px 12px 16px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .match-tag { font-size: 11px; background: #fef9c3; color: #b45309; padding: 4px 10px; border-radius: 12px; font-weight: 600; border: 1px solid #fde68a;}
         
@@ -168,7 +174,6 @@
 
         <!-- TAB 1: DANH THIẾP -->
         <div id="list-tab" class="tab-content active">
-            <!-- DASHBOARD 4 Ô -->
             <div class="dashboard">
                 <div class="stats-grid">
                     <div class="stat-card clickable" onclick="quickFilter('all')">
@@ -202,7 +207,6 @@
             <div id="formContainer" class="form-container">
                 <h2 class="form-title" id="formTitle">👤 Nhập thông tin Khách hàng</h2>
                 
-                <!-- SMART PASTE BOX -->
                 <div class="smart-paste-box" id="smartPasteContainer">
                     <label>✨ Dán nhanh (Smart Paste)</label>
                     <input type="text" id="smartPasteInput" placeholder="Dán nội dung copy vào đây..." oninput="handleSmartPaste(event)">
@@ -215,7 +219,6 @@
                     <div class="form-group"><label>Địa chỉ / Tỉnh thành</label><input type="text" id="address" placeholder="VD: Hà Nội"></div>
                     <div class="form-group"><label>📝 Nhu cầu / Ghi chú ban đầu</label><textarea id="notes" placeholder="VD: Đang phân vân giữa xe A và xe B..."></textarea></div>
                     
-                    <!-- NÚT ĐÁNH DẤU KHẨN CẤP NHANH -->
                     <label class="urgent-toggle-box">
                         <input type="checkbox" id="urgentToggle" onchange="syncUrgentToggle()">
                         <span>🚨 Đánh dấu ca KHẨN CẤP (Ưu tiên)</span>
@@ -278,7 +281,6 @@
         let editingId = null;
         let monthlyChartInstance = null;
 
-        // BỘ TAG MỚI
         const statusConfig = {
             urgent: { label: '🚨 Khẩn cấp', color: '#dc2626', bgColor: '#fef2f2' },
             new: { label: '🔵 Khách mới', color: '#3b82f6', bgColor: '#eff6ff' },
@@ -298,10 +300,8 @@
                 try { 
                     customers = JSON.parse(saved); 
                     customers.forEach(c => {
-                        // Migration logic cho các thẻ cũ
                         if (c.status === 'contacted') c.status = 'new';
                         if (c.status === 'interested') c.status = 'negotiating';
-
                         if (!c.logs) c.logs = [];
                         if (c.notes && c.logs.length === 0) { c.logs.push({ time: c.createdAt, content: c.notes }); }
                         if (!c.lastContactedAt) c.lastContactedAt = c.createdAt;
@@ -345,7 +345,6 @@
             if (tabName === 'timeline') renderGlobalTimeline();
         }
 
-        // Đồng bộ 2 nút Khẩn cấp trong Form
         function syncUrgentToggle() {
             const isUrgent = document.getElementById('urgentToggle').checked;
             document.getElementById('status').value = isUrgent ? 'urgent' : 'new';
@@ -356,31 +355,38 @@
             document.getElementById('urgentToggle').checked = (status === 'urgent');
         }
 
-        // ============ TÍNH NĂNG DÁN NHANH ============
+        // HÀM TỰ ĐỘNG CUỘN VÀ NHẤN SÁNG THẺ (FOCUS TARGET)
+        function focusAndHighlightCard(id) {
+            setTimeout(() => {
+                const card = document.getElementById(`card-${id}`);
+                if (card) {
+                    const offset = card.getBoundingClientRect().top + window.pageYOffset - 80;
+                    window.scrollTo({ top: offset, behavior: 'smooth' });
+                    card.classList.add('highlight');
+                    setTimeout(() => card.classList.remove('highlight'), 1500);
+                }
+            }, 50);
+        }
+
         function handleSmartPaste(e) {
             setTimeout(() => {
                 let text = e.target.value.trim();
                 if (!text) return;
-
                 const phoneRegex = /(?:0|\+84|84)[-.\s]?\d{3}[-.\s]?\d{3}[-.\s]?\d{3,4}/g;
                 let phones = text.match(phoneRegex);
-                
                 if (phones && phones.length > 0) {
                     let rawPhone = phones[0];
                     let cleanPhone = rawPhone.replace(/[-.\s]/g, '');
                     document.getElementById('phone').value = cleanPhone;
-                    
                     let namePart = text.replace(rawPhone, '').replace(/[-_:,]/g, ' ').trim();
                     namePart = namePart.replace(/\s+/g, ' ');
                     if (namePart) document.getElementById('name').value = namePart;
-                    
                     e.target.value = ''; 
                     showNotification('✨ Đã tự động tách Tên và Số điện thoại!');
                 }
             }, 10);
         }
 
-        // ============ BỘ LỌC NHANH ============
         function quickFilter(filterType) {
             document.getElementById('searchInput').value = '';
             const filterEl = document.getElementById('filterStatus');
@@ -410,7 +416,6 @@
             }, 100);
         }
 
-        // ============ TÍNH NĂNG COPY SỐ ============
         function copyPhoneNumber(phone) {
             var textArea = document.createElement("textarea");
             textArea.value = phone;
@@ -441,12 +446,7 @@
             }
 
             var successful = false;
-            try {
-                successful = document.execCommand('copy');
-            } catch (err) {
-                successful = false;
-            }
-
+            try { successful = document.execCommand('copy'); } catch (err) { successful = false; }
             document.body.removeChild(textArea);
 
             if (successful) {
@@ -456,7 +456,6 @@
             }
         }
 
-        // ============ TAB NHẬT KÝ CHUNG ============
         function renderGlobalTimeline() {
             let allLogs = [];
             customers.forEach(c => {
@@ -468,7 +467,6 @@
             });
 
             allLogs.sort((a, b) => new Date(b.time) - new Date(a.time));
-
             const feed = document.getElementById('globalTimelineFeed');
             if (allLogs.length === 0) {
                 feed.innerHTML = '<div class="empty-state">Chưa có hoạt động nào được ghi nhận</div>';
@@ -510,7 +508,6 @@
             feed.innerHTML = html;
         }
 
-        // ============ VCF EXPORT ============
         function buildVCFString(c) {
             let str = 'BEGIN:VCARD\r\nVERSION:3.0\r\n';
             str += `N:;${c.name};;;;\r\n`;
@@ -544,14 +541,13 @@
             c.lastContactedAt = new Date().toISOString();
             if(c.status === 'new') c.status = 'negotiating'; 
             saveData(); renderList();
+            focusAndHighlightCard(id);
             showNotification(`📥 Đã lưu số: ${c.name}`);
         }
 
-        // ============ LIST & LOGIC OVERDUE ============
         function isCustomerOverdue(c) {
             if (['completed', 'lost'].includes(c.status)) return false;
             const days = (new Date() - new Date(c.lastContactedAt)) / (1000*60*60*24);
-            // 🚨 Khẩn cấp: Chỉ cần 1 ngày là báo đỏ. Bình thường: 7 ngày.
             if (c.status === 'urgent') return days >= 1;
             return days >= 7;
         }
@@ -562,7 +558,6 @@
             const sortBy = document.getElementById('sortBy').value;
 
             let filtered = customers;
-            
             if (filterStatus === 'overdue_only') {
                 filtered = filtered.filter(c => isCustomerOverdue(c));
             } else if (filterStatus && filterStatus !== 'all') { 
@@ -607,21 +602,27 @@
             document.getElementById('totalCustomers').textContent = customers.length; 
             document.getElementById('newCustomers').textContent = customers.filter(c => c.status === 'new').length;
             document.getElementById('urgentCustomers').textContent = customers.filter(c => c.status === 'urgent').length;
-            
             const overdueCount = customers.filter(c => isCustomerOverdue(c)).length;
             document.getElementById('overdueCustomers').textContent = overdueCount;
         }
 
+        // KHI GHI LOG NHANH -> TỰ ĐỘNG KHÓA VÀ KÉO THẺ VỀ TẦM NHÌN
         function addQuickNote(id) {
-            const input = document.getElementById(`quick-note-${id}`); const content = input.value.trim(); if (!content) return;
+            const input = document.getElementById(`quick-note-${id}`); 
+            const content = input.value.trim(); 
+            if (!content) return;
             const c = customers.find(x => x.id === id);
             c.logs.unshift({ time: new Date().toISOString(), content: content }); 
             c.lastContactedAt = new Date().toISOString();
             if(c.status === 'new') c.status = 'negotiating';
-            saveData(); renderList(); showNotification('✅ Đã ghi nhận lịch sử!');
+            saveData(); 
+            renderList(); 
+            focusAndHighlightCard(id);
+            showNotification('✅ Đã ghi nhận lịch sử!');
             input.value = '';
         }
 
+        // KHI ĐỔI TRẠNG THÁI THẺ TAG -> TỰ ĐỘNG KHÓA VÀ KÉO THẺ VỀ TẦM NHÌN
         function changeCustomerStatus(id, newStatus) {
             const c = customers.find(x => x.id === id);
             if (c.status !== newStatus) {
@@ -630,7 +631,10 @@
                 c.status = newStatus;
                 c.logs.unshift({ time: new Date().toISOString(), content: `🔄 Đổi trạng thái: ${oldStatusLabel} ➔ ${newStatusLabel}` });
                 c.lastContactedAt = new Date().toISOString();
-                saveData(); renderList();
+                saveData(); 
+                renderList();
+                focusAndHighlightCard(id);
+                showNotification('🔄 Đã cập nhật trạng thái mới!');
             }
         }
 
@@ -675,7 +679,7 @@
                 const statusOptions = Object.keys(statusConfig).map(k => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${statusConfig[k].label}</option>`).join('');
 
                 return `
-                <div class="${cardClass}" style="border-left-color: ${statusConfig[c.status].color}">
+                <div id="card-${c.id}" class="${cardClass}" style="border-left-color: ${statusConfig[c.status].color}">
                     ${overdueHtml}
                     <div class="card-body">
                         <div class="card-header">
@@ -719,13 +723,14 @@
             }).join('');
         }
 
-        // ============ ACTIONS ============
         function logCall(id, phone) {
             const c = customers.find(x => x.id === id);
             c.logs.unshift({ time: new Date().toISOString(), content: "📞 Thực hiện cuộc gọi" }); 
             c.lastContactedAt = new Date().toISOString();
             if(c.status === 'new') c.status = 'negotiating'; 
-            saveData(); renderList();
+            saveData(); 
+            renderList();
+            focusAndHighlightCard(id);
             window.location.href = `tel:${phone}`;
         }
 
@@ -777,10 +782,11 @@
         function handleFormSubmit(e) {
             e.preventDefault();
             const newData = { name: document.getElementById('name').value.trim(), phone: document.getElementById('phone').value.trim(), address: document.getElementById('address').value.trim(), status: document.getElementById('status').value };
+            let targetId = editingId;
+
             if (editingId) {
                 const idx = customers.findIndex(c => c.id === editingId); customers[idx] = { ...customers[idx], ...newData };
                 showNotification('✏️ Cập nhật thành công!'); editingId = null;
-                
                 const editDiv = document.getElementById('editActionBtns');
                 if(editDiv) {
                     const btn = document.createElement('button');
@@ -791,13 +797,19 @@
                 const initNote = document.getElementById('notes').value.trim(); 
                 const newC = { id: Date.now(), ...newData, createdAt: new Date().toISOString(), lastContactedAt: new Date().toISOString(), logs: [] };
                 if (initNote) newC.logs.push({ time: newC.createdAt, content: `Nhu cầu ban đầu: ${initNote}` }); 
-                customers.push(newC); showNotification('✅ Thêm thẻ khách hàng thành công!');
+                customers.push(newC); 
+                targetId = newC.id;
+                showNotification('✅ Thêm thẻ khách hàng thành công!');
             }
-            saveData(); document.getElementById('customerForm').reset(); document.getElementById('urgentToggle').checked = false;
+            saveData(); 
+            document.getElementById('customerForm').reset(); 
+            document.getElementById('urgentToggle').checked = false;
             document.getElementById('smartPasteContainer').style.display = 'block';
             document.getElementById('notes').parentElement.style.display = 'block'; 
             document.getElementById('formContainer').classList.remove('show');
-            renderList(); updateDashboard();
+            renderList(); 
+            updateDashboard();
+            if(targetId) focusAndHighlightCard(targetId);
         }
 
         function exportData() { const blob = new Blob([JSON.stringify(customers, null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `CCRM_Data_${new Date().toISOString().split('T')[0]}.json`; link.click(); }
@@ -832,9 +844,7 @@
             document.getElementById('fabAddCustomer').addEventListener('click', () => {
                 switchTab(null, 'list');
                 const f = document.getElementById('formContainer'); 
-                if(!f.classList.contains('show')) { 
-                    f.classList.add('show');
-                }
+                if(!f.classList.contains('show')) { f.classList.add('show'); }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
 
