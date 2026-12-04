@@ -118,7 +118,7 @@ nav button.on{color:var(--br);box-shadow:inset 0 3px 0 var(--br)}
 <div id="toast"></div>
 <input type="file" id="file" accept=".json" hidden>
 <script>
-const S={urgent:{l:'Khẩn cấp',s:'Khẩn',c:'#d92d20'},new:{l:'Khách mới',s:'Mới',c:'#2563eb'},finding:{l:'Tìm xe',s:'Tìm xe',c:'#0d9488'},negotiating:{l:'Đang thương lượng',s:'Thương lượng',c:'#db6a1b'},selling:{l:'Khách bán xe',s:'Bán xe',c:'#7c3aed'},completed:{l:'Hoàn thành',s:'Xong',c:'#15935f'},lost:{l:'Mất khách',s:'Mất',c:'#6b7280'}};
+const S={urgent:{l:'Khẩn cấp',s:'Khẩn',c:'#d92d20'},new:{l:'Khách mới',s:'Mới',c:'#2563eb'},finding:{l:'Tìm xe',s:'Tìm xe',c:'#0d9488'},noanswer:{l:'Không nghe máy',s:'Không nghe máy',c:'#ca8a04'},recare:{l:'Chăm sóc lại',s:'Chăm sóc lại',c:'#db6a1b'},selling:{l:'Khách bán xe',s:'Bán xe',c:'#7c3aed'},completed:{l:'Hoàn thành',s:'Xong',c:'#15935f'},lost:{l:'Mất khách',s:'Mất',c:'#6b7280'}};
 const ST=Object.keys(S),KEY='salesCRM_customers';
 let C=[],open=null,edit=null,q='',stale=false,late=false,tab='board';
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
@@ -134,7 +134,7 @@ let tt;function toast(m,err){const t=$('toast');t.textContent=m;t.className='sho
 function log(c,text,sys){c.logs.unshift({time:new Date().toISOString(),content:text,...(sys?{sys:1}:{})});c.lastContactedAt=c.logs[0].time}
 function touch(c){}
 function norm(c){
- if(c.status==='contacted')c.status='new';if(c.status==='interested')c.status='negotiating';if(!S[c.status])c.status='new';
+ if(c.status==='contacted')c.status='new';if(c.status==='interested'||c.status==='negotiating')c.status='recare';if(!S[c.status])c.status='new';
  c.logs=c.logs||[];c.address=c.address||'';
  if(c.notes&&!c.logs.length)c.logs.push({time:c.createdAt,content:c.notes});delete c.notes;
  c.createdAt=c.createdAt||new Date().toISOString();c.lastContactedAt=c.lastContactedAt||c.createdAt;
